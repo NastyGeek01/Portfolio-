@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yashvardhan Jain — Character Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky-top:#5FA8E0; --sky-bot:#BFE6FF;
+    --grass:#5FA83C; --grass-dark:#3E7A26; --grass-edge:#2C5A17;
+    --dirt:#8B5A2B; --dirt-dark:#6B4423; --dirt-shadow:#4A2E17;
+    --stone:#7A7A7E; --stone-dark:#5A5A5E; --stone-shadow:#3D3D40;
+    --gem-bg:#241B33; --gem-glow:#B98CFF; --gold:#FFD24C;
+    --hell-bg:#2A0C08; --lava:#FF5A1F; --lava-dark:#B32B0A;
+    --bedrock:#141414;
+    --panel-bg:#2B1D13; --panel-hi:#5A4530; --panel-lo:#17100a; --wood:#A87F53;
+    --ink:#EDE3D0; --ink-dim:#C9BBA0;
+    --r-common:#C9C9C9; --r-blue:#8A9BFF; --r-green:#7CE07C; --r-orange:#FFA23C; --r-pink:#FF5C9E; --r-purple:#C77DFF;
+    font-size:16px;
+  }
+  *{box-sizing:border-box; image-rendering:pixelated;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; font-family:'VT323', monospace; color:var(--ink);
+    background:var(--bedrock); overflow-x:hidden;
+  }
+  h1,h2,h3,.pixel{font-family:'Press Start 2P', monospace;}
+  a{color:var(--gold);}
+
+  /* ---------- layout helpers ---------- */
+  section, footer{position:relative; padding:90px 20px 110px; overflow:hidden;}
+  .wrap{max-width:920px; margin:0 auto; position:relative; z-index:3;}
+  .eyebrow{
+    font-family:'Press Start 2P',monospace; font-size:11px; letter-spacing:1px;
+    color:var(--gold); text-shadow:2px 2px 0 #000; margin-bottom:18px; display:inline-block;
+  }
+  h2.title{font-size:28px; line-height:1.5; color:#fff; text-shadow:3px 3px 0 #000; margin:0 0 34px;}
+
+  /* pixel panel = terraria inventory/UI panel */
+  .pixel-panel{
+    background:var(--panel-bg);
+    border:4px solid #000;
+    box-shadow:inset 3px 3px 0 var(--panel-hi), inset -3px -3px 0 var(--panel-lo), 0 6px 0 rgba(0,0,0,.45);
+    padding:26px 28px;
+  }
+
+  /* ---------- pixel texture strips between zones (block edges) ---------- */
+  .strip{position:absolute; left:0; width:100%; height:14px; z-index:2;
+    background-image: repeating-linear-gradient(90deg, rgba(0,0,0,.35) 0 8px, transparent 8px 16px);
+  }
+  .strip.top{top:0;}
+
+  /* ================= HERO / SKY ================= */
+  #hero{
+    background:linear-gradient(var(--sky-top), var(--sky-bot));
+    min-height:92vh; display:flex; align-items:center; padding-top:60px; padding-bottom:60px;
+  }
+  .cloud{position:absolute; background:#fff; border:3px solid #000; opacity:.9; z-index:1;
+    box-shadow:0 4px 0 rgba(0,0,0,.08);}
+  .cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border:3px solid #000;}
+  .c1{width:110px;height:36px;top:12%;left:6%; animation:drift 46s linear infinite;}
+  .c1::before{width:50px;height:34px;top:-22px;left:14px;border-radius:0;}
+  .c2{width:150px;height:40px;top:22%;left:66%; animation:drift 60s linear infinite reverse;}
+  .c2::before{width:60px;height:36px;top:-20px;left:30px;}
+  .c3{width:90px;height:30px;top:6%;left:40%; animation:drift 38s linear infinite;}
+  .c3::before{width:40px;height:26px;top:-16px;left:16px;}
+  @keyframes drift{from{transform:translateX(0)} to{transform:translateX(120px)}}
+
+  .sun{position:absolute; top:8%; right:9%; width:70px; height:70px; background:#FFE066;
+    border:4px solid #000; box-shadow:0 0 0 8px rgba(255,224,102,.35);}
+
+  .hero-name{
+    font-size:clamp(30px,6.4vw,58px); color:#fff; margin:0 0 14px; line-height:1.15;
+    text-shadow:4px 4px 0 #000, 8px 8px 0 rgba(0,0,0,.25);
+  }
+  .hero-sub{font-family:'VT323',monospace; font-size:26px; color:#12360f; background:var(--gold);
+    display:inline-block; padding:6px 14px; border:3px solid #000; box-shadow:4px 4px 0 #000; margin-bottom:26px;}
+  .sign{margin-top:26px; display:inline-block;}
+  .sign-post{background:#7A4A25; border:3px solid #000; padding:14px 20px; box-shadow:5px 5px 0 rgba(0,0,0,.4);}
+  .sign-post .row{font-size:20px; margin:4px 0;}
+  .sign-post .row b{color:var(--gold);}
+
+  /* ================= SUMMARY / GRASS ================= */
+  #summary{background:linear-gradient(var(--grass) 0%, var(--grass) 60%, var(--dirt) 100%);}
+  #summary::before{content:"";position:absolute; top:0; left:0; width:100%; height:16px;
+    background-image:repeating-linear-gradient(90deg, var(--grass-edge) 0 10px, var(--grass) 10px 20px);}
+  .bio-copy{font-size:22px; line-height:1.6; color:var(--ink);}
+  .stat-tag{display:inline-block; font-family:'Press Start 2P'; font-size:9px; color:#0c2a08;
+    background:var(--gold); padding:4px 8px; border:2px solid #000; margin-bottom:16px;}
+
+  /* ================= EDUCATION / DIRT ================= */
+  #education{background:linear-gradient(var(--dirt) 0%, var(--dirt-dark) 55%, var(--dirt-shadow) 100%);}
+  #education::before{content:"";position:absolute; inset:0; pointer-events:none; opacity:.15;
+    background-image:radial-gradient(circle, #000 1px, transparent 1.6px); background-size:22px 22px;}
+  .level-track{position:relative; padding-left:26px; border-left:4px dashed rgba(255,255,255,.4);}
+  .level{margin-bottom:34px; position:relative;}
+  .level:last-child{margin-bottom:0;}
+  .level::before{content:"";position:absolute; left:-38px; top:4px; width:18px; height:18px;
+    background:var(--gold); border:3px solid #000;}
+  .level h3{font-size:15px; color:#fff; text-shadow:2px 2px 0 #000; margin:0 0 8px;}
+  .level p{margin:0 0 6px; font-size:20px; color:var(--ink);}
+  .xp-bar{height:16px; background:#1c1108; border:2px solid #000; margin-top:8px; max-width:320px;}
+  .xp-fill{height:100%; background:linear-gradient(90deg,#8CE04A,#4FA828);}
+
+  /* ================= PROJECTS / STONE ================= */
+  #projects{background:linear-gradient(var(--stone) 0%, var(--stone-dark) 50%, var(--stone-shadow) 100%);}
+  #projects::before{content:"";position:absolute; inset:0; opacity:.18; pointer-events:none;
+    background-image:linear-gradient(90deg, rgba(0,0,0,.5) 1px, transparent 1px),
+                      linear-gradient(rgba(0,0,0,.5) 1px, transparent 1px);
+    background-size:40px 40px;}
+  .boss-grid{display:grid; grid-template-columns:1fr; gap:26px;}
+  .boss{padding:24px 26px;}
+  .boss-head{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;}
+  .boss-head h3{font-size:16px; color:#fff; margin:0; text-shadow:2px 2px 0 #000;}
+  .boss-tag{font-family:'Press Start 2P'; font-size:9px; padding:5px 9px; border:2px solid #000;}
+  .tag-cicd{background:var(--r-orange); color:#3a1900;}
+  .tag-app{background:var(--r-blue); color:#0a1440;}
+  .tag-aws{background:var(--r-purple); color:#210033;}
+  .boss ul{margin:0; padding-left:22px; font-size:19px; line-height:1.55; color:var(--ink-dim);}
+  .boss ul li{margin-bottom:4px;}
+
+  /* ================= CERTIFICATIONS / GEM CAVE ================= */
+  #certifications{background:radial-gradient(ellipse at 30% 20%, #362852, var(--gem-bg) 60%);}
+  .gem{position:absolute; width:14px; height:14px; background:var(--gem-glow); border:2px solid #000;
+    box-shadow:0 0 10px var(--gem-glow); animation:twinkle 2.4s ease-in-out infinite;}
+  @keyframes twinkle{0%,100%{opacity:.35} 50%{opacity:1}}
+  .loot-list{list-style:none; margin:0; padding:0; display:grid; gap:12px;}
+  .loot-list li{
+    display:flex; align-items:center; gap:14px; font-size:20px; padding:12px 16px;
+    background:rgba(0,0,0,.28); border:2px solid #000;
+  }
+  .nugget{width:16px; height:16px; background:var(--gold); border:2px solid #000; flex:none;}
+
+  /* ================= ACTIVITIES / UNDERWORLD ================= */
+  #activities{background:linear-gradient(var(--hell-bg), #170504);}
+  .lava-strip{position:absolute; bottom:0; left:0; width:100%; height:70px; z-index:1;
+    background:linear-gradient(var(--lava), var(--lava-dark)); border-top:4px solid #000;
+    box-shadow:0 0 30px 6px rgba(255,90,31,.6);}
+  .lava-strip::before{content:""; position:absolute; inset:0;
+    background-image:repeating-linear-gradient(90deg, rgba(255,200,120,.5) 0 10px, transparent 10px 26px);
+    animation:lavaflow 3s linear infinite;}
+  @keyframes lavaflow{from{background-position-x:0} to{background-position-x:36px}}
+  .ach-list{display:grid; gap:16px;}
+  .ach{padding:18px 20px; display:flex; gap:16px; align-items:flex-start;}
+  .ach-icon{flex:none; width:30px; height:30px; background:var(--gold); border:3px solid #000;
+    display:flex; align-items:center; justify-content:center; font-family:'Press Start 2P'; font-size:12px; color:#3a2400;}
+  .ach p{margin:0; font-size:20px; line-height:1.55; color:var(--ink);}
+
+  /* ================= FOOTER / BEDROCK ================= */
+  footer#contact{background:var(--bedrock); text-align:center; padding-bottom:170px;}
+  footer .sign-post{display:inline-block; text-align:left;}
+  .credit{margin-top:40px; font-size:15px; color:#666;}
+
+  /* ================= DEPTH METER ================= */
+  .depth-meter{
+    position:fixed; top:16px; right:16px; z-index:50;
+    background:rgba(0,0,0,.65); border:2px solid #000; padding:8px 12px;
+    font-family:'Press Start 2P'; font-size:10px; color:#fff; text-align:right;
+    box-shadow:3px 3px 0 rgba(0,0,0,.4);
+  }
+  .depth-meter .biome{display:block; color:var(--gold); margin-bottom:4px; font-size:9px;}
+
+  /* ================= BIOME BANNER ================= */
+  .biome-banner{
+    position:fixed; top:70px; left:50%; transform:translate(-50%,-16px); z-index:60;
+    font-family:'Press Start 2P'; font-size:13px; color:#fff; text-shadow:3px 3px 0 #000;
+    background:rgba(0,0,0,.35); padding:10px 22px; opacity:0; pointer-events:none;
+    transition:opacity .5s ease, transform .5s ease; white-space:nowrap;
+  }
+  .biome-banner.show{opacity:1; transform:translate(-50%,0);}
+
+  /* ================= HOTBAR (SKILLS) ================= */
+  .hotbar{
+    position:fixed; left:50%; bottom:14px; transform:translateX(-50%); z-index:55;
+    display:flex; gap:6px; background:rgba(20,14,9,.85); padding:8px; border:3px solid #000;
+    box-shadow:0 6px 0 rgba(0,0,0,.4);
+  }
+  .slot{
+    position:relative; width:46px; height:46px; background:rgba(0,0,0,.35);
+    border:2px solid #000; box-shadow:inset 2px 2px 0 rgba(255,255,255,.12), inset -2px -2px 0 rgba(0,0,0,.5);
+    display:flex; align-items:center; justify-content:center; cursor:default;
+  }
+  .slot .icon{font-family:'Press Start 2P'; font-size:10px;}
+  .slot .num{position:absolute; top:1px; left:3px; font-size:9px; color:#aaa; font-family:'VT323';}
+  .slot:hover{outline:2px solid var(--gold);}
+  .tooltip{
+    position:absolute; bottom:56px; left:50%; transform:translateX(-50%);
+    background:#1a1108; border:2px solid #000; padding:6px 10px; white-space:nowrap;
+    font-family:'VT323'; font-size:17px; opacity:0; pointer-events:none; transition:opacity .15s ease;
+    box-shadow:3px 3px 0 rgba(0,0,0,.5);
+  }
+  .slot:hover .tooltip{opacity:1;}
+  .r-common{color:var(--r-common);} .r-blue{color:var(--r-blue);} .r-green{color:var(--r-green);}
+  .r-orange{color:var(--r-orange);} .r-pink{color:var(--r-pink);} .r-purple{color:var(--r-purple);}
+
+  @media (max-width:640px){
+    section, footer{padding:70px 14px 100px;}
+    .hotbar{gap:4px; padding:6px;}
+    .slot{width:36px; height:36px;}
+    .depth-meter{font-size:8px; padding:6px 8px;}
+    .biome-banner{font-size:10px; padding:8px 14px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="depth-meter" id="depthMeter"><span class="biome">Surface</span><span id="depthVal">0 ft</span></div>
+<div class="biome-banner" id="biomeBanner"></div>
+
+<!-- ================= HERO ================= -->
+<section id="hero" data-biome="Surface — Spawn Point" data-depth="0 ft">
+  <div class="sun"></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  <div class="wrap">
+    <span class="eyebrow">⛏ CHARACTER SHEET</span>
+    <h1 class="hero-name">YASHVARDHAN<br>JAIN</h1>
+    <div class="hero-sub">CSE Student — Cloud Computing &amp; Automation</div>
+    <div class="sign">
+      <div class="sign-post">
+        <div class="row"><b>Spawn:</b> Bhopal, M.P.</div>
+        <div class="row"><b>Mail:</b> yashvardhanjain108@gmail.com</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SUMMARY ================= -->
+<section id="summary" data-biome="Forest — Overworld" data-depth="10 ft">
+  <div class="wrap">
+    <span class="eyebrow">📜 CHARACTER BIO</span>
+    <h2 class="title">Summary</h2>
+    <div class="pixel-panel">
+      <span class="stat-tag">STR: TEAMWORK ★★★★☆</span>
+      <p class="bio-copy">Knowledgeable student talented at learning quickly and adding value to any team.
+      Strong history of successful projects using leadership, communication, and teamwork to complete tasks.
+      Solid academic achievement paired with demonstrated commitment and integrity.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EDUCATION ================= -->
+<section id="education" data-biome="Underground — Dirt Layer" data-depth="180 ft">
+  <div class="wrap">
+    <span class="eyebrow">🎓 SKILL TREE / LEVEL PROGRESS</span>
+    <h2 class="title">Education</h2>
+    <div class="pixel-panel">
+      <div class="level-track">
+        <div class="level">
+          <h3>LV.3 — B.Tech (In Progress)</h3>
+          <p>CSE (Cloud Computing &amp; Automation) · VIT Bhopal · 2024–2028</p>
+          <p>CGPA 8.81 / 10</p>
+          <div class="xp-bar"><div class="xp-fill" style="width:88%"></div></div>
+        </div>
+        <div class="level">
+          <h3>LV.2 — Higher Secondary</h3>
+          <p>PCM · Delhi Public School, Sagar</p>
+          <p>Score: 78.8%</p>
+          <div class="xp-bar"><div class="xp-fill" style="width:79%"></div></div>
+        </div>
+        <div class="level">
+          <h3>LV.1 — Matriculation</h3>
+          <p>St. Joseph's Convent · School-Wide 9th Rank</p>
+          <p>Score: 95.83%</p>
+          <div class="xp-bar"><div class="xp-fill" style="width:96%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROJECTS ================= -->
+<section id="projects" data-biome="Cavern Layer — Boss Arena" data-depth="640 ft">
+  <div class="wrap">
+    <span class="eyebrow">⚔ BOSS FIGHTS CLEARED</span>
+    <h2 class="title">Projects</h2>
+    <div class="boss-grid">
+
+      <div class="pixel-panel boss">
+        <div class="boss-head">
+          <h3>CloudLaunch — CI/CD Pipeline</h3>
+          <span class="boss-tag tag-cicd">DEVOPS</span>
+        </div>
+        <ul>
+          <li>Automates the entire software development lifecycle from code commit to cloud deployment</li>
+          <li>Integrates build orchestration, automated testing, and secure release workflows</li>
+          <li>Reduces manual bottlenecks, enabling teams to ship faster and more reliably</li>
+          <li>Ensures consistent, error-free application delivery across environments</li>
+        </ul>
+      </div>
+
+      <div class="pixel-panel boss">
+        <div class="boss-head">
+          <h3>SmartJal — Mobile App</h3>
+          <span class="boss-tag tag-app">CIVIC TECH</span>
+        </div>
+        <ul>
+          <li>Lets citizens report water leakages and losses across the city</li>
+          <li>Uses geotagging to pin complaint locations with precision on a map</li>
+          <li>Users attach photos, select issue type, and submit reports directly to government portals</li>
+          <li>Authorities receive, verify, and resolve complaints through a transparent tracking workflow</li>
+        </ul>
+      </div>
+
+      <div class="pixel-panel boss">
+        <div class="boss-head">
+          <h3>Serverless Image Resizer</h3>
+          <span class="boss-tag tag-aws">AWS</span>
+        </div>
+        <ul>
+          <li>Built on AWS Lambda, S3, and API Gateway with no server infrastructure to manage</li>
+          <li>Automatically triggers image resizing and optimization upon upload in real-time</li>
+          <li>Scales seamlessly to handle high-volume media workloads without performance degradation</li>
+          <li>Cost-efficient architecture — charges only for actual compute usage, not idle resources</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= CERTIFICATIONS ================= -->
+<section id="certifications" data-biome="Gem Cave" data-depth="1500 ft">
+  <div class="gem" style="top:14%; left:10%;"></div>
+  <div class="gem" style="top:60%; left:85%; animation-delay:.6s;"></div>
+  <div class="gem" style="top:80%; left:22%; animation-delay:1.1s;"></div>
+  <div class="gem" style="top:30%; left:70%; animation-delay:1.6s;"></div>
+  <div class="wrap">
+    <span class="eyebrow">💎 TREASURE CHEST — LOOT FOUND</span>
+    <h2 class="title">Certifications</h2>
+    <div class="pixel-panel">
+      <ul class="loot-list">
+        <li><span class="nugget"></span> Python Essentials — ViTyarthi</li>
+        <li><span class="nugget"></span> Fundamentals in AI &amp; ML — ViTyarthi</li>
+        <li><span class="nugget"></span> Programming in Java — Vityarthi</li>
+        <li><span class="nugget"></span> Internet of Things (IoT) — NPTEL</li>
+        <li><span class="nugget"></span> Cloud Computing and Distributed Systems — NPTEL</li>
+        <li><span class="nugget"></span> Applied Machine Learning in Python — Coursera</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ACTIVITIES ================= -->
+<section id="activities" data-biome="The Underworld" data-depth="2600 ft">
+  <div class="wrap">
+    <span class="eyebrow">🏆 ACHIEVEMENTS UNLOCKED</span>
+    <h2 class="title">Activities</h2>
+    <div class="pixel-panel">
+      <div class="ach-list">
+        <div class="ach">
+          <div class="ach-icon">i</div>
+          <p>Held a seminar on the Naïve Bayes algorithm's use in selective sentiment analysis for product reviews.</p>
+        </div>
+        <div class="ach">
+          <div class="ach-icon">i</div>
+          <p>Led a team of 10 to deliver an article on water memory — its history, experiments over time, recent advancements, and why it remains a much-debated topic.</p>
+        </div>
+        <div class="ach">
+          <div class="ach-icon">i</div>
+          <p>Performed in a skit with a team of 6 titled "Digital Dilemma," exploring the implications of social media.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="lava-strip"></div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer id="contact" data-biome="Bedrock — World's End" data-depth="∞ ft">
+  <div class="wrap">
+    <span class="eyebrow">🛑 RESPAWN POINT</span>
+    <h2 class="title">Let's Build Something</h2>
+    <div class="sign-post">
+      <div class="row"><b>Bhopal, M.P.</b></div>
+      <div class="row">yashvardhanjain108@gmail.com</div>
+    </div>
+    <p class="credit">— end of save file —</p>
+  </div>
+</footer>
+
+<!-- ================= HOTBAR (SKILLS) ================= -->
+<div class="hotbar" id="hotbar">
+  <!-- filled by JS -->
+</div>
+
+<script>
+  const skills = [
+    {label:"Cloud Computing", short:"☁", rarity:"purple"},
+    {label:"Python", short:"Py", rarity:"orange"},
+    {label:"Java", short:"Jv", rarity:"orange"},
+    {label:"C++", short:"C++", rarity:"orange"},
+    {label:"Software Development", short:"Dev", rarity:"green"},
+    {label:"Object-Oriented Programming", short:"OOP", rarity:"green"},
+    {label:"Database Management", short:"DB", rarity:"blue"},
+    {label:"Front-End Development", short:"Web", rarity:"blue"},
+    {label:"AI Enthusiast", short:"AI", rarity:"pink"},
+  ];
+  const hotbar = document.getElementById('hotbar');
+  skills.forEach((s,i)=>{
+    const slot = document.createElement('div');
+    slot.className = 'slot';
+    slot.innerHTML = `
+      <span class="num">${i+1}</span>
+      <span class="icon r-${s.rarity}">${s.short}</span>
+      <span class="tooltip r-${s.rarity}">${s.label}</span>
+    `;
+    hotbar.appendChild(slot);
+  });
+
+  // Depth meter + biome banner via IntersectionObserver
+  const depthVal = document.getElementById('depthVal');
+  const depthBiome = document.querySelector('.depth-meter .biome');
+  const banner = document.getElementById('biomeBanner');
+  let currentBiome = null, bannerTimer = null;
+
+  const sections = document.querySelectorAll('[data-biome]');
+  const obs = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting && entry.intersectionRatio > 0.5){
+        const biome = entry.target.dataset.biome;
+        const depth = entry.target.dataset.depth;
+        depthVal.textContent = depth;
+        depthBiome.textContent = biome;
+        if(biome !== currentBiome){
+          currentBiome = biome;
+          banner.textContent = "Entering " + biome;
+          banner.classList.add('show');
+          clearTimeout(bannerTimer);
+          bannerTimer = setTimeout(()=> banner.classList.remove('show'), 2200);
+        }
+      }
+    });
+  }, {threshold:[0.5]});
+  sections.forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>
